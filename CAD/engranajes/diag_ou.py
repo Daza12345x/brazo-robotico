@@ -1,0 +1,42 @@
+# Diagnostica la fase de salida.
+import math, json
+root = component
+def vsub(a, b): return (a[0]-b[0], a[1]-b[1], a[2]-b[2])
+def vdot(a, b): return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+def vcross(a, b): return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+def vnorm(a):
+    n = math.sqrt(vdot(a, a)); return (a[0]/n, a[1]/n, a[2]/n)
+def wrap(a):
+    while a > math.pi: a -= 2*math.pi
+    while a <= -math.pi: a += 2*math.pi
+    return a
+a = vnorm((0.110158, -0.993914, 0.0))
+e1 = (-0.993914, -0.110158, 0.0)
+e2 = vcross(a, e1)
+c1 = ((-28.915 + -25.8869)/2.0, (-3.3557 + -2.8238)/2.0, (-2.1078 + 0.9168)/2.0)
+c2raw = ((-32.1385 + -29.1798)/2.0, (-4.0752 + -3.5509)/2.0, (-0.3145 + 2.6402)/2.0)
+off = vdot(vsub(c2raw, c1), a)
+c2 = (c2raw[0]-off*a[0], c2raw[1]-off*a[1], c2raw[2]-off*a[2])
+m = ((c1[0]+c2[0])/2.0, (c1[1]+c2[1])/2.0, (c1[2]+c2[2])/2.0)
+outs = [o for o in root.allOccurrences if o.component.name == 'GEAR_40T_M05']
+poss = []
+for o in outs:
+    t = o.transform.translation
+    poss.append([round(t.x, 3), round(t.y, 3), round(t.z, 3)])
+print('POS40=' + json.dumps(poss))
+o_ou = min(outs, key=lambda o: abs(o.transform.translation.x-c2[0])+abs(o.transform.translation.y-c2[1])+abs(o.transform.translation.z-c2[2]))
+b = o_ou.bRepBodies.item(0)
+angs = []
+for v in b.vertices:
+    g = v.geometry
+    u = vdot((g.x-c2[0], g.y-c2[1], g.z-c2[2]), e1)
+    w = vdot((g.x-c2[0], g.y-c2[1], g.z-c2[2]), e2)
+    if u*u+w*w > 0.99*0.99:
+        angs.append(math.atan2(w, u))
+print('NTIPS=%d' % len(angs))
+tw = vsub(m, c2)
+phi = math.atan2(vdot(tw, e2), vdot(tw, e1))
+p40 = 2*math.pi/40.0
+ref = phi - p40/2.0
+d = min(wrap(t - ref) for t in angs)
+print('RHO_DEG=%.4f' % (-d*180.0/math.pi))
