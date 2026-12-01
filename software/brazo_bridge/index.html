@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brazo XYZ</title>
+<style>
+body { font-family: sans-serif; max-width: 900px; margin: 1em auto; padding: 0 1em; }
+.row { display: flex; gap: 1em; flex-wrap: wrap; }
+.card { border: 1px solid #ccc; border-radius: 8px; padding: 0.8em; flex: 1; min-width: 260px; }
+input[type=number] { width: 5em; }
+input[type=range] { width: 100%; height: 2em; }
+button { padding: 0.4em 0.8em; margin: 0.2em; }
+button.step { font-size: 1.1em; padding: 0.3em 0.7em; }
+#log { height: 8em; overflow-y: auto; background: #111; color: #0f0; padding: 0.5em; font-size: 0.85em; }
+.badge { background: #fa0; border-radius: 4px; padding: 0 0.4em; font-size: 0.8em; }
+.off { color: #999; }
+.estop { background: #c00; color: #fff; font-weight: bold; }
+svg { width: 100%; height: auto; background: #f7f7f7; border-radius: 8px; }
+.jpos { font-size: 1.4em; font-weight: bold; }
+#v3d { width: 100%; height: 320px; background: #111; border-radius: 8px; position: relative; }
+#v3dnote { position: absolute; color: #999; padding: 0.5em; font-size: 0.85em; }
+td { padding: 0 0.5em; }
+</style>
+</head>
+<body>
+<h1>Brazo XYZ <span class="badge">calibración supuesta</span></h1>
+<div class="row">
+<div class="card">
+<h3>Destino XYZ (mm)</h3>
+X <input id="x" type="number" value="120"> Y <input id="y" type="number" value="0"> Z <input id="z" type="number" value="150">
+<button onclick="goXYZ()">Ir</button>
+<button class="estop" onclick="estop(true)">STOP</button>
+<button onclick="estop(false)">reanudar</button>
+<div id="tcp"></div>
+</div>
+<div class="card">
+<h3>Perillas J1–J3</h3>
+<div id="sliders"></div>
+</div>
+</div>
+<div class="row">
+<div class="card"><h3>Vista 3D (arrastra para girar)</h3><div id="v3d"><div id="v3dnote">cargando 3D… (necesita internet una vez, CDN)</div></div></div>
+</div>
+<div class="row">
+<div class="card"><h3>Vista lateral (X-Z)</h3><svg id="side" viewBox="-50 -20 320 260"></svg></div>
+<div class="card"><h3>Vista superior (X-Y)</h3><svg id="top" viewBox="-160 -160 320 320"></svg></div>
+</div>
+<div class="card"><h3>Registro</h3><div id="log"></div></div>
+<script>
+let S = null;
+function log(m) {
+  const el = document.getElementById('log');
+  el.innerHTML += new Date().toLocaleTimeString() + ' ' + m + '<br>';
+  el.scrollTop = el.scrollHeight;
+}
+async function api(p, body) {
+  const r = await fetch(p, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+  return r.json();
+}
+async function goXYZ() {
+  const b = {x: +document.getElementById('x').value, y: +document.getElementById('y').value, z: +document.getElementById('z').value};
+  const r = await api('/api/xyz', b);
+  log(r.ok ? 'XYZ aceptado q=' + r.q_deg : 'RECHAZADO: ' + r.error);
+  refresh();
+}
+async function goPct(vals) {
+  const r = await api('/api/pct', vals);
+  log(r.ok ? 'SP aceptado' : 'RECHAZADO: ' + r.error);
+  refresh();
+}
+function pstep(j, d) {
+  const el = document.getElementById('slp_' + j);
+  const v = Math.max(0, Math.min(100, +(el ? el.value : 50) + d));
+  const o = {};
+  o[j] = Math.round(v * 2) / 2;
+  goPct(o);
+}
+function pgo(j) {
+  const el = document.getElementById('slp_' + j);
+  const o = {};
+  o[j] = +el.value;
+  goPct(o);
+}
+async function estop(on) {
+  await api('/api/estop', {on});
+  log(on ? 'STOP: consignas congeladas (el PID sostiene)' : 'reanudar');
+  refresh();
+}
+function seg(a, b, ok, color) {
+  const c = ok ? color : '#bbb';
+  const dash = ok ? '' : ' stroke-dasharray="6,4"';
+  return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="3"${dash}/>` +
+    `<circle cx="${b[0]}" cy="${b[1]}" r="4" fill="${c}"/>`;
+}
+function draw() {
+  if (!S || !S.segments) return;
+  const g = S.segments, F = S.fresh || {}, k = 1000, ox = 130, oz = 200;
+  const P = p => [ox + p[0] * k, oz - p[2] * k];
+  const T = p => [p[0] * k, -p[1] * k];
+  const partial = !(F.J1 && F.J2 && F.J3);
+  let s = `<line x1="0" y1="${oz}" x2="320" y2="${oz}" stroke="#999"/>`;
+  s += seg(P(g.base), P(g.shoulder), true, '#666');
+  s += seg(P(g.shoulder), P(g.elbow), !!F.J2, '#06c');
+  s += seg(P(g.elbow), P(g.wrist), !!F.J3, '#06c');
+  s += seg(P(g.wrist), P(g.tcp), !!F.J3, '#06c');
+  if (partial) s += `<text x="4" y="14" font-size="12" fill="#999">vista parcial (faltan ejes)</text>`;
+  document.getElementById('side').innerHTML = s;
+  if (F.J1) {
+    let t = `<circle cx="0" cy="0" r="3" fill="#000"/>`;
+    const pts = [g.base, g.shoulder, g.elbow, g.wrist, g.tcp];
+    for (let i = 0; i + 1 < pts.length; i++) t += seg(T(pts[i]), T(pts[i + 1]), true, '#0a4');
+    document.getElementById('top').innerHTML = t;
+  } else {
+    document.getElementById('top').innerHTML = `<text x="-150" y="0" font-size="12" fill="#999">sin J1: sin vista superior</text>`;
+  }
+  if (window.__armUpdate) { try { window.__armUpdate(g); } catch (e) {} }
+}
+async function refresh() {
+  S = await api('/api/state');
+  document.getElementById('tcp').textContent =
+    'TCP: ' + (S.tcp ? S.tcp.map(v => (v * 1000).toFixed(0) + 'mm').join(' ') : '(parcial)') +
+    ' | ' + S.msg + (S.frozen ? ' [CONGELADO]' : '');
+  const box = document.getElementById('sliders');
+  const typing = box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+  let sl = '';
+  for (const j of ['J1', 'J2', 'J3']) {
+    const J = S.joints[j];
+    const on = J.online;
+    const dis = on ? '' : 'disabled';
+    const cur = (J.sp === null || J.sp === undefined) ? ((J.pct === null || J.pct === undefined) ? 50 : J.pct) : J.sp;
+    const v = Math.max(0, Math.min(100, Math.round(cur * 2) / 2));
+    const pv = (J.pct === null || J.pct === undefined) ? '?' : J.pct;
+    sl += `<p class="${on ? '' : 'off'}"><span class="jpos">${j}</span> <small>${J.eje || 'sin placa — conecta su ESP32'}</small><br>` +
+      `SP <input id="n_${j}" type="number" min="0" max="100" step="0.5" value="${v}" ${dis} style="width:4.5em" ` +
+      `onchange="document.getElementById('slp_${j}').value=this.value;pgo('${j}')"> ` +
+      `<button onclick="pgo('${j}')" ${dis}>Ir</button> ` +
+      `<small>pv ${pv}% raw ${J.raw === null || J.raw === undefined ? '?' : J.raw} | ${J.q_deg}° <span class=badge>supuesto</span></small><br>` +
+      `<input id="slp_${j}" type="range" min="0" max="100" step="0.5" value="${v}" ${dis} ` +
+      `oninput="document.getElementById('n_${j}').value=this.value" onchange="pgo('${j}')"><br>` +
+      `<button class="step" onclick="pstep('${j}',-5)" ${dis}>−5</button>` +
+      `<button class="step" onclick="pstep('${j}',-1)" ${dis}>−1</button>` +
+      `<button class="step" onclick="pstep('${j}',+1)" ${dis}>+1</button>` +
+      `<button class="step" onclick="pstep('${j}',+5)" ${dis}>+5</button></p>`;
+  }
+  if (!typing) box.innerHTML = sl;
+  draw();
+}
+setInterval(refresh, 2000);
+refresh();
+</script>
+<script type="importmap">
+{"imports": {"three": "https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+const el = document.getElementById('v3d');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111);
+const cam = new THREE.PerspectiveCamera(45, el.clientWidth / 320, 0.01, 10);
+const rend = new THREE.WebGLRenderer({antialias: true});
+rend.setSize(el.clientWidth, 320);
+el.appendChild(rend.domElement);
+document.getElementById('v3dnote').style.display = 'none';
+scene.add(new THREE.GridHelper(0.6, 12, 0x444444, 0x222222));
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const dl = new THREE.DirectionalLight(0xffffff, 1.2);
+dl.position.set(0.3, 0.5, 0.4);
+scene.add(dl);
+const mat = new THREE.MeshStandardMaterial({color: 0x2266cc, roughness: 0.4});
+const matJ = new THREE.MeshStandardMaterial({color: 0x888888, roughness: 0.4});
+function link(r) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 16), mat);
+  scene.add(m);
+  return m;
+}
+function joint(r) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), matJ);
+  scene.add(m);
+  return m;
+}
+const base = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.02, 24), matJ);
+scene.add(base);
+const l1 = link(0.016), l2 = link(0.013), l3 = link(0.010);
+const s1 = joint(0.02), s2 = joint(0.016), s3 = joint(0.013), st = joint(0.008);
+function put(mesh, a, b, r) {
+  const A = new THREE.Vector3(a[0], a[2], -a[1]);
+  const B = new THREE.Vector3(b[0], b[2], -b[1]);
+  const d = new THREE.Vector3().subVectors(B, A);
+  mesh.position.copy(A).addScaledVector(d, 0.5);
+  mesh.scale.set(1, Math.max(d.length(), 1e-6), 1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+}
+function putDot(mesh, a) {
+  mesh.position.set(a[0], a[2], -a[1]);
+}
+let az = 0.7, el2 = 0.5, dist = 0.55, drag = null;
+rend.domElement.style.touchAction = 'none';
+rend.domElement.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; });
+window.addEventListener('pointerup', () => { drag = null; });
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  az -= (e.clientX - drag[0]) * 0.01;
+  el2 = Math.min(1.4, Math.max(0.05, el2 + (e.clientY - drag[1]) * 0.01));
+  drag = [e.clientX, e.clientY];
+});
+rend.domElement.addEventListener('wheel', e => { dist = Math.min(2, Math.max(0.15, dist * (1 + Math.sign(e.deltaY) * 0.1))); e.preventDefault(); }, {passive: false});
+function frame() {
+  requestAnimationFrame(frame);
+  cam.position.set(dist * Math.cos(el2) * Math.cos(az), dist * Math.sin(el2), -dist * Math.cos(el2) * Math.sin(az));
+  cam.lookAt(0, 0.12, 0);
+  rend.render(scene, cam);
+}
+window.__armUpdate = function(g) {
+  put(base, [0, 0, -0.01], [0, 0, 0.01]);
+  put(l1, g.base, g.shoulder);
+  put(l2, g.shoulder, g.elbow);
+  put(l3, g.elbow, g.wrist);
+  put(st, g.wrist, g.tcp);
+  putDot(s1, g.shoulder); putDot(s2, g.elbow); putDot(s3, g.wrist); putDot(st, g.tcp);
+};
+frame();
+</script>
+</body>
+</html>

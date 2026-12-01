@@ -1,0 +1,9 @@
+# Configuracion segun hardware CONECTADO AHORA.
+# J3 (eje34) esta en port0. J1/J2 aparecen al conectar sus placas (ajusta el puerto).
+joints:
+  J1: {port: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port1, baud: 115200,
+       raw0: 4094, raw100: 328, q_at_0: -2.889, q_at_100: 2.889, supuesto: true}
+  J2: {port: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port2, baud: 115200,
+       raw0: 100, raw100: 2500, q_at_0: -1.841, q_at_100: 1.841, supuesto: true}
+  J3: {port: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0, baud: 115200,
+       raw0: 50, raw100: 2000, q_at_0: -1.492, q_at_100: 1.492, supuesto: true}

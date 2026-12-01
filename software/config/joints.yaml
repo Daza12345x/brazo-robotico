@@ -1,0 +1,10 @@
+# Puente serie<->ROS para el firmware unificado pid_all (J1+J2+J3 en una placa).
+# Un solo puerto; cada eje lleva su jid. raw0/raw100 salen de pid_all.cpp.
+# q_at_0/q_at_100: SUPUESTOS 1:1 (pendiente medir con movil). null = ese eje
+# solo publica feedback y rechaza consignas en radianes.
+port: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+baud: 115200
+joints:
+  J1: {jid: 1, raw0: 4094, raw100: 328, q_at_0: -2.889, q_at_100: 2.889, supuesto: true}
+  J2: {jid: 2, raw0: 100, raw100: 2500, q_at_0: -1.841, q_at_100: 1.841, supuesto: true}
+  J3: {jid: 3, raw0: 50, raw100: 3000, q_at_0: -1.492, q_at_100: 1.492, supuesto: true}
