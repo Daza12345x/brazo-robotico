@@ -1,106 +1,98 @@
 <?xml version="1.0"?>
-<!-- Brazo robotico 5-DOF (muestra J1-J4+q4; J5 pendiente). Ejes y longitudes: config/geometria.json (Fase 1, medido). Limites +-180 PLACEHOLDER: medir topes reales (fase 8). Unidades: metros. -->
+<!-- Brazo robotico 5-DOF. Vinculos, ejes y longitudes: config/geometria.json (Fase 1, medido).
+     Mallas por pieza colocadas con su transformada real del ensamble (mm -> m, escala 0.001).
+     Limites +-180 PLACEHOLDER: medir topes reales (fase 8). Unidades: metros. -->
 <robot name="brazo">
   <link name="base_link">
-    <visual><origin xyz="-0.194968 -0.033217 0.204000" rpy="0.000000 -0.000000 3.031167"/>
-      <geometry><mesh filename="meshes/base_mg996R.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.194968 -0.033217 0.204000" rpy="0.000000 -0.000000 3.031167"/>
-      <geometry><mesh filename="meshes/base_MB2M.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.194968 -0.033217 0.204000" rpy="0.000000 -0.000000 3.031167"/>
-      <geometry><mesh filename="meshes/base_MB4M.stl" scale="0.01 0.01 0.01"/></geometry></visual>
+    <visual><origin xyz="-0.097194 0.405136 -0.120621" rpy="-1.460371 1.570796 0.000000"/>
+      <geometry><mesh filename="package://brazo/meshes/base_MB2M.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.270394 -0.857170 -0.243854" rpy="1.442481 0.845869 -0.381543"/>
+      <geometry><mesh filename="package://brazo/meshes/base_MB4M.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.194968 -0.033217 0.204000" rpy="0.000000 0.000000 3.031167"/>
+      <geometry><mesh filename="package://brazo/meshes/link1_MB1M.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <link name="link1">
-    <visual><origin xyz="-0.194968 0.129000 0.033217" rpy="1.570796 0.110425 3.141593"/>
-      <geometry><mesh filename="meshes/link1_mg996R.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.194968 0.129000 0.033217" rpy="1.570796 0.110425 3.141593"/>
-      <geometry><mesh filename="meshes/link1_mg996_arm_4pad.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.194968 0.129000 0.033217" rpy="1.570796 0.110425 3.141593"/>
-      <geometry><mesh filename="meshes/link1_MB1M.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.194968 0.129000 0.033217" rpy="1.570796 0.110425 3.141593"/>
-      <geometry><mesh filename="meshes/link1_MB1R.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.194968 0.129000 0.033217" rpy="1.570796 0.110425 3.141593"/>
-      <geometry><mesh filename="meshes/link1_B1.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.194968 0.129000 0.033217" rpy="1.570796 0.110425 3.141593"/>
-      <geometry><mesh filename="meshes/link1_B2.stl" scale="0.01 0.01 0.01"/></geometry></visual>
+    <visual><origin xyz="0.060637 -0.052000 -0.157488" rpy="1.570796 1.490158 3.141593"/>
+      <geometry><mesh filename="package://brazo/meshes/link1_mg996_arm_4pad.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.174305 0.152250 0.082097" rpy="1.570796 -0.277263 -3.141593"/>
+      <geometry><mesh filename="package://brazo/meshes/link1_MB1R.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.064522 -0.031000 -0.007861" rpy="3.141593 0.121230 -3.141593"/>
+      <geometry><mesh filename="package://brazo/meshes/link1_B1.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="0.064524 -0.031000 0.007861" rpy="0.000000 -0.121230 0.000000"/>
+      <geometry><mesh filename="package://brazo/meshes/link1_B2.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <link name="link2">
-    <visual><origin xyz="-0.112986 0.232699 0.033219" rpy="1.570796 0.110425 2.251649"/>
-      <geometry><mesh filename="meshes/link2_mg996R.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.112986 0.232699 0.033219" rpy="1.570796 0.110425 2.251649"/>
-      <geometry><mesh filename="meshes/link2_mg996_arm_round.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.112986 0.232699 0.033219" rpy="1.570796 0.110425 2.251649"/>
-      <geometry><mesh filename="meshes/link2_M1.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.112986 0.232699 0.033219" rpy="1.570796 0.110425 2.251649"/>
-      <geometry><mesh filename="meshes/link2_M2.stl" scale="0.01 0.01 0.01"/></geometry></visual>
+    <visual><origin xyz="-0.038958 0.008067 0.033649" rpy="0.000043 0.000000 -2.468274"/>
+      <geometry><mesh filename="package://brazo/meshes/link2_mg996_arm_round.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.066994 -0.278494 0.037508" rpy="-3.141559 0.000027 -3.141571"/>
+      <geometry><mesh filename="package://brazo/meshes/link2_M1.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.588996 -0.065016 -0.067014" rpy="0.000034 0.000027 -3.141571"/>
+      <geometry><mesh filename="package://brazo/meshes/link2_M2.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <link name="link3">
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/link3_mg996R.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/link3_mg996_arm_round.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/link3_F1.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/link3_F2.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/link3_F2C.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/link3_M3_idler_axle.stl" scale="0.01 0.01 0.01"/></geometry></visual>
+    <visual><origin xyz="-0.037057 0.014480 0.032703" rpy="0.000043 0.000007 -2.636500"/>
+      <geometry><mesh filename="package://brazo/meshes/link3_mg996_arm_round.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.071985 0.103922 -0.228001" rpy="-0.000021 -0.000038 -0.397074"/>
+      <geometry><mesh filename="package://brazo/meshes/link3_F1.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="0.173745 0.469277 0.231994" rpy="-3.141572 0.000038 2.747006"/>
+      <geometry><mesh filename="package://brazo/meshes/link3_F2.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="0.073229 0.007355 0.032706" rpy="-0.000000 0.000000 2.251998"/>
+      <geometry><mesh filename="package://brazo/meshes/link3_M3_idler_axle.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <link name="tool_link">
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/tool_G1M.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/tool_G25_ou.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/tool_G3M_A.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/tool_G3M_B.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.203577 0.232660 0.033218" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/tool_G2M.stl" scale="0.01 0.01 0.01"/></geometry></visual>
+    <visual><origin xyz="-0.047508 0.176897 0.184054" rpy="2.535121 -1.570753 2.243895"/>
+      <geometry><mesh filename="package://brazo/meshes/tool_G1M.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="0.246963 0.213174 0.183870" rpy="-0.000025 0.000036 1.637422"/>
+      <geometry><mesh filename="package://brazo/meshes/tool_G2M.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="0.183562 0.258791 -0.198862" rpy="3.141568 0.000036 1.637422"/>
+      <geometry><mesh filename="package://brazo/meshes/tool_G3M_A.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.216825 0.232089 0.201856" rpy="-0.000025 0.000036 1.637422"/>
+      <geometry><mesh filename="package://brazo/meshes/tool_G3M_B.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.000005 0.000004 0.032706" rpy="-0.000000 0.000000 2.251998"/>
+      <geometry><mesh filename="package://brazo/meshes/tool_G25_ou.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <link name="gear_in_link">
-    <visual><origin xyz="-0.169020 0.217947 0.003011" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/gear_in_mg996_arm_round_Copia.stl" scale="0.01 0.01 0.01"/></geometry></visual>
-    <visual><origin xyz="-0.169020 0.217947 0.003011" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/gear_in_G25_in.stl" scale="0.01 0.01 0.01"/></geometry></visual>
+    <visual><origin xyz="-0.000001 -0.000007 0.002499" rpy="-0.000000 0.000000 2.251998"/>
+      <geometry><mesh filename="package://brazo/meshes/gear_in_G25_in.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+    <visual><origin xyz="-0.033683 -0.021179 0.005398" rpy="0.000032 -0.000030 -1.702895"/>
+      <geometry><mesh filename="package://brazo/meshes/gear_in_mg996_arm_round_Copia.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <link name="gear_idler_link">
-    <visual><origin xyz="-0.186299 0.225304 0.000517" rpy="1.570796 0.110425 2.251998"/>
-      <geometry><mesh filename="meshes/gear_idler_G21_idler.stl" scale="0.01 0.01 0.01"/></geometry></visual>
+    <visual><origin xyz="-0.000003 -0.000001 0.000005" rpy="-0.000000 0.000000 2.251998"/>
+      <geometry><mesh filename="package://brazo/meshes/gear_idler_G21_idler.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <joint name="J1" type="revolute">
     <parent link="base_link"/>
     <child link="link1"/>
-    <origin xyz="0.000000 0.000000 0.075000" rpy="0 0 0"/>
+    <origin xyz="0.000000 0.000000 0.075000" rpy="1.570796 0.000000 -0.000000"/>
     <axis xyz="0.000000 1.000000 0.000000"/>
     <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
   </joint>
   <joint name="J2" type="revolute">
     <parent link="link1"/>
     <child link="link2"/>
-    <origin xyz="0.056967 0.070320 -0.000002" rpy="0 0 0"/>
+    <origin xyz="0.000000 0.000000 0.000000" rpy="-0.000000 0.000000 0.889943"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
     <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
   </joint>
   <joint name="J3" type="revolute">
     <parent link="link2"/>
     <child link="link3"/>
-    <origin xyz="0.090511 -0.000032 0.000001" rpy="0 0 0"/>
+    <origin xyz="0.090500 -0.000002 -0.000002" rpy="0.000000 0.000000 -0.000349"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
     <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
   </joint>
   <joint name="J4" type="revolute">
     <parent link="link3"/>
     <child link="tool_link"/>
-    <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+    <origin xyz="0.090511 -0.000000 0.000001" rpy="0.000000 0.000000 0.000000"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
     <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
   </joint>
   <joint name="gear_in" type="revolute">
     <parent link="link3"/>
     <child link="gear_in_link"/>
-    <origin xyz="-0.034558 0.014713 0.030206" rpy="0 0 0"/>
+    <origin xyz="0.055953 0.014713 0.030207" rpy="0.000000 0.000000 0.000000"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
     <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
     <mimic joint="J4" multiplier="1.000000"/>
@@ -108,7 +100,7 @@
   <joint name="gear_idler" type="revolute">
     <parent link="link3"/>
     <child link="gear_idler_link"/>
-    <origin xyz="-0.017278 0.007356 0.032700" rpy="0 0 0"/>
+    <origin xyz="0.073232 0.007356 0.032702" rpy="0.000000 0.000000 0.000000"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
     <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
     <mimic joint="J4" multiplier="-1.190476"/>
