@@ -107,7 +107,7 @@ function New-InvoluteGearSTL {
     return [pscustomobject]@{ Z = $Teeth; Puntos = $N; Facetas = ($N*8); TipDia = (2*$ra); PitchDia = (2*$r); RootDia = (2*$rf) }
 }
 
-$outDir = 'C:\Users\dazar\brazo-robotico\CAD\engranajes'
+$outDir = $PSScriptRoot
 $g25 = New-InvoluteGearSTL -Path "$outDir\G25_m0p8_z25_b6_bore3p0.stl" -Module 0.8 -Teeth 25 -Thickness 6.0 -BoreDia 3.0 -Backlash 0.08
 $g25 | Format-Table -AutoSize | Out-String | Write-Output
 $g21 = New-InvoluteGearSTL -Path "$outDir\G21_m0p8_z21_b6_bore3p0.stl" -Module 0.8 -Teeth 21 -Thickness 6.0 -BoreDia 3.0 -Backlash 0.08

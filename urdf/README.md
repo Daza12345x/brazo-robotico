@@ -17,7 +17,7 @@
 ## Flujo de trabajo
 
 1. En Fusion 360, consola Python del ensamble: ejecutar `CAD/engranajes/export_urdf.py`
-   con `BRAZO_BASE` apuntando a la raíz del repo (por defecto usa la ruta de Windows).
+   con `BRAZO_BASE` apuntando a la raíz del repo (por defecto, la carpeta `brazo-robotico` dentro de tu usuario).
    El script usa la transformada real de cada ocurrencia, exporta `urdf/meshes/*.stl`
    y reescribe `urdf/brazo.urdf`. La pose del ensamble al exportar pasa a ser q=0:
    si no es la misma, hay que volver a referir los límites. También sincroniza el URDF y las mallas con
