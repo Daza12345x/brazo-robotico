@@ -50,5 +50,3 @@ y los dientes no se solaparon en las posiciones revisadas.
   pegamento sobre el disco del servo, y la salida necesita tornillos, chaveta o pegamento
   para arrastrar la muñeca.
 - **Impresión sugerida:** capa de 0,2 mm, 2 paredes, 15 % de relleno, PLA o nailon.
-
-Referencia usada para el montaje: video `AIsVlgopqJc` (muñeca 7:31, antebrazo 8:49).
