@@ -69,8 +69,7 @@ Apertura del gripper ≈ 29.5 mm.
 ## 5. Verificación FK (cierra)
 
 T05(q0) = (152.3, −2.2, 206.6) en marco {0} = TCP expresado en marco {0}.
-Cierre exacto salvo redondeo de lectura (≤ 0.1 mm). Scripts de evidencia en
-`CAD/engranajes/`: `dh_v3.py`, `dh_v5.py`, `debug8.py`, `probe7.py`.
+Cierre exacto salvo redondeo de lectura (≤ 0.1 mm).
 
 ## 6. Faltantes y banderas (no inventar: medir)
 

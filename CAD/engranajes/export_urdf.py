@@ -13,7 +13,7 @@
 import math, json, os, shutil
 
 root = component
-BASE = os.environ.get('BRAZO_BASE', r'C:\Users\dazar\brazo-robotico')
+BASE = os.environ.get('BRAZO_BASE', os.path.join(os.path.expanduser('~'), 'brazo-robotico'))
 MESHDIR = os.path.join(BASE, 'urdf', 'meshes')
 os.makedirs(MESHDIR, exist_ok=True)
 geo = json.load(open(os.path.join(BASE, 'config', 'geometria.json'), encoding='utf-8'))

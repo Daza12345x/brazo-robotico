@@ -1,4 +1,5 @@
 __pycache__/
 *.py[cod]
 firmware/host_test/build/
+firmware/host_test/*.obj
 *.pyc
