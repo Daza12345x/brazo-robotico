@@ -1,71 +1,146 @@
-# Brazo robótico articulado — Fusion 360
+<h1 align="center">Brazo robótico de 4 ejes con pinza</h1>
 
-Brazo robótico de sobremesa diseñado en **Fusion 360**: base giratoria,
-hombro y codo en paralelogramo, muñeca y garra de dos dedos,
-accionado por 4 servos MG996R + 1 micro servo SG90.
+<p align="center">
+Diseño mecánico, cinemática, firmware e interfaz de control de un brazo de sobremesa.
+</p>
 
-![Brazo robótico reparado en Fusion 360](docs/render_ensamble.png)
+<p align="center">
+  <img alt="Fusion 360" src="https://img.shields.io/badge/CAD-Fusion%20360-f37021">
+  <img alt="Python 3.8+" src="https://img.shields.io/badge/Python-3.8%2B-3776ab">
+  <img alt="ESP32" src="https://img.shields.io/badge/Firmware-ESP32%20%2F%20C%2B%2B-00599c">
+  <img alt="ROS 2 Humble" src="https://img.shields.io/badge/ROS%202-Humble-22314e">
+</p>
 
-## Video: alzando un cubo de 20 mm
+![Render del brazo robótico, con el tren de engranajes de la muñeca](docs/brazo_render.png)
 
-![Brazo alzando un cubo rojo](docs/brazo_alza_cubo.gif)
+<p align="center">
+  <a href="#demostración">Demostración</a> ·
+  <a href="#especificaciones">Especificaciones</a> ·
+  <a href="#cómo-funciona">Cómo funciona</a> ·
+  <a href="#cómo-probarlo">Cómo probarlo</a> ·
+  <a href="#estado-del-proyecto">Estado</a>
+</p>
 
-Secuencia de 12 cuadros generada con la API de Fusion 360 sobre una
-copia del ensamble: hombro +12° y muñeca −6° con interpolación suave
-(ida, pausa y regreso; el cubo viaja solidario a la garra).
+## Demostración
 
-## Estado
+[![El brazo toma un cubo de 20 mm y lo deja en otro sitio](docs/demo_cubo.gif)](docs/demo_cubo.mp4)
 
-Ensamblaje funcional y verificado pieza por pieza desde la API de Fusion:
-19 componentes, 28 cuerpos sólidos, 25 de 26 referencias externas sanas.
-La referencia `MB3M` quedó colgante (el archivo de esa pieza no existe
-en el proyecto); el resto del brazo está completo y articulado.
+El brazo toma un cubo de 20 mm, gira la base 90° y lo deja en otro punto de la mesa.
+[**Ver en MP4**](docs/demo_cubo.mp4) (12,7 s, 1280×720).
 
-## Contenido
+> Es una **animación cinemática** del modelo CAD, no una simulación física. La cinemática
+> inversa calcula los ángulos y los engranajes giran con su relación real. El recorrido se
+> revisó cada 0,1 s sin encontrar choques nuevos entre piezas, mesa y cubo.
 
-```text
-brazo-robotico/
-├── README.md
-├── CAD/
-│   ├── BrazoRobotico.f3d    # ensamble nativo de Fusion 360
-│   └── BrazoRobotico.step   # intercambio CAD (12 MB, geometría completa)
-└── docs/
-    ├── render_ensamble.png  # vista del ensamble completo
-    ├── despiece_piezas.png  # hoja de contacto de las piezas
-    ├── brazo_alza_cubo.gif  # video: el brazo alza un cubo rojo
-    └── BOM.md               # lista de materiales con medidas reales
+## Lo más destacado
+
+- **Diseño mecánico** en Fusion 360, con límites de giro por eje y piezas exportadas a STEP y STL.
+- **Transmisión de muñeca** por engranajes 25-21-25: lleva el giro del servo, alojado en el
+  antebrazo, hasta el eje de la muñeca con relación 1:1.
+- **Cinemática directa e inversa analítica** en Python, solo con la biblioteca estándar.
+- **Firmware para ESP32** con un PID por eje, calibración, detección de fallos del sensor
+  y paro de emergencia, probado contra un simulador.
+- **Interfaz de control** en PySide6 con modos cartesiano y articular y vista 3D.
+- **Integración con ROS 2**: modelo URDF para RViz y puente serie con interfaz web.
+- **56 pruebas automatizadas** de cinemática, comunicación, firmware simulado e interfaz.
+
+## Especificaciones
+
+| Característica | Valor |
+|---|---|
+| Ejes de giro | 4 (base, hombro, codo y muñeca), más pinza de dos dedos |
+| Longitud de brazo y antebrazo | 90,5 mm cada uno |
+| Altura del hombro sobre la base | 75 mm |
+| Alcance aproximado | 220 mm |
+| Actuadores | 4 × MG996R; SG90 para la pinza |
+| Controlador | ESP32 |
+| Engranajes de la muñeca | Módulo 0,8, de 25, 21 y 25 dientes |
+
+| Eje | Movimiento | Límite en el CAD | En el URDF |
+|---|---|---|---|
+| J1 | Base | −90° a +90° | −90° a +90° |
+| J2 | Hombro | −40° a +115° | −40° a +115° |
+| J3 | Codo | −145° a +25° | −145° a +25° |
+| J4 | Muñeca | −115° a +65° | −35,2° a +144,8° |
+
+La muñeca tiene el mismo recorrido en ambos, pero el URDF usa otra pose como cero.
+Son límites de diseño comprobados eje por eje; no cubren todas las combinaciones.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    A["Interfaz<br/>posición XYZ"] --> B["Cinemática inversa<br/>Python"]
+    B --> C["Mensajes JSON<br/>puerto serie"]
+    C --> D["ESP32<br/>PID por eje"]
+    D --> E["Puente H<br/>y servos"]
+    E -. potenciómetro .-> D
+    D -. telemetría .-> A
 ```
 
-## Cómo abrirlo
+Sin hardware, un simulador ocupa el lugar del ESP32 y de los servos.
 
-- **Fusion 360:** abre `CAD/BrazoRobotico.f3d` (Archivo → Abrir).
-- **Cualquier CAD:** importa `CAD/BrazoRobotico.step`.
+## Muñeca y pinza
 
-## Despiece
+![Primer plano de la pinza de dos dedos y los tres engranajes](docs/brazo_muneca.png)
 
-![Hoja de contacto de las 19 piezas del brazo](docs/despiece_piezas.png)
+## Cómo probarlo
 
-## Cadena cinemática
+```bash
+# Pruebas (Python 3.8 o posterior, sin dependencias)
+python -m unittest discover -s tests
 
-Base S1M → torreta MB1M/MB1R (giro de base, MG996R n.º 1) →
-balancines B1/B2 (hombro) → eslabones M1/M2 (codo, MG996R n.º 2 y 3) →
-horquilla F2 + palma F1 (muñeca, MG996R n.º 4) →
-garra con engranes G1M/G2M/G3M/GEAR y micro servo SG90.
+# Interfaz gráfica; incluye el simulador, no hace falta el hardware
+pip install -r requirements-gui.txt
+python -m gui.app
+```
 
-## Piezas destacadas
+Para ver el modelo en RViz, sigue [`urdf/README.md`](urdf/README.md).
 
-| Pieza | Dimensiones (mm) | Volumen (cm³) | Función aparente |
-|---|---|---|---|
-| S1M | 358 × 355 × 81 | 2653.4 | placa base |
-| MB1M | 176 × 102 × 43 | — | torreta de base |
-| MB1R | 73 × 74 × 12 | 8.6 | anillo de giro |
-| B1 / B2 | 90 × 51 × 45 | 23.3 / 27.4 | balancines de hombro |
-| M1 / M2 | 131 × 40 × 32 | 34.5 / 45.7 | eslabones de codo |
-| F1 | 118 × 70 × 32 | 32.9 | palma de garra |
-| F2 | 118 × 70 × 27 | 30.3 | horquilla de muñeca |
-| MG996R (×4) | 60 × 21 × 44 | ~31.6 c/u | servos principales |
-| SG90 (×1) | 37 × 32 × 17 | malla | micro servo de garra |
-| GEAR | Ø23 × 2 | 0.7 | engrane de garra |
+### Estructura del repositorio
 
-Tabla completa con todas las piezas en [docs/BOM.md](docs/BOM.md).
-Medidas tomadas en vivo del modelo (unidades de Fusion 360).
+| Carpeta | Contenido |
+|---|---|
+| [`CAD/`](CAD) | Ensamble en STEP y engranajes en STL y F3D |
+| [`robot/`](robot) | Cinemática directa e inversa y comunicación |
+| [`firmware/`](firmware) | Firmware del ESP32 y su simulador |
+| [`platformio/`](platformio) | Programas para probar motores y potenciómetros eje por eje |
+| [`gui/`](gui) | Interfaz gráfica |
+| [`ros2/`](ros2), [`urdf/`](urdf), [`software/`](software) | Modelo URDF, puente serie e interfaz web |
+| [`config/`](config) | Geometría medida y límites |
+| [`tests/`](tests) | Pruebas automatizadas |
+
+### Archivos CAD
+
+- **Cualquier programa CAD:** importa `CAD/BrazoRobotico.step`, la versión actual.
+- **Fusion 360:** `CAD/BrazoRobotico.f3d` es la primera versión del ensamble, sin los
+  engranajes actuales ni los límites de giro.
+
+## Estado del proyecto
+
+- **Hecho:** diseño CAD, cinemática, interfaz, modelo URDF y firmware validado con un
+  simulador en Python.
+- **Pendiente:** montar y calibrar el brazo completo, medir los topes reales, afinar los PID
+  y añadir al CAD el servo de la pinza. En el video, el movimiento de los dedos es una
+  interpretación de su forma.
+
+<details>
+<summary><b>Despiece</b></summary>
+
+![Hoja de contacto de las piezas del brazo](docs/despiece_piezas.png)
+
+Medidas en [docs/BOM.md](docs/BOM.md). El despiece y la lista son de la primera versión,
+anterior a los engranajes actuales de la muñeca.
+</details>
+
+## Documentación
+
+[Geometría](docs/fase1_geometria.md) ·
+[Cinemática directa](docs/fase2_fk.md) ·
+[Cinemática inversa](docs/fase3_ik.md) ·
+[Interfaz](docs/fase4_gui.md) ·
+[Firmware](docs/fase5_firmware.md) ·
+[Comunicación](docs/fase6_comunicacion.md) ·
+[Integración](docs/fase7_integracion.md) ·
+[Calibración](docs/fase8_calibracion.md) ·
+[Engranajes](docs/transmision_engranajes.md)

@@ -219,7 +219,7 @@ for logical, link, o in ASSIGN:
 L = []
 L.append('<?xml version="1.0"?>')
 L.append('<!-- Brazo robotico 5-DOF (J1-J4; J5 pendiente). Ejes/longitudes: config/geometria.json (Fase 1).')
-L.append('     Mallas por pieza con su transformada real del ensamble; escala %g. Limites +-180 PLACEHOLDER. Unidades: metros. -->' % SCALE)
+L.append('     Mallas por pieza con su transformada real del ensamble; escala %g. Limites: limites_cad_deg de config/geometria.json. Unidades: metros. -->' % SCALE)
 L.append('<robot name="brazo">')
 rep['rpy'] = {}
 for link, lk in LINK_ORDER:
@@ -254,6 +254,19 @@ JDEF = [
     ('gear_in', 'link3', 'gear_in_link', joint_frame('link3', 'gear_in'), joint_axis('gear_in', Amod), ('J4', 1.0)),
     ('gear_idler', 'link3', 'gear_idler_link', joint_frame('link3', 'gear_idler'), joint_axis('gear_idler', Amod), ('J4', -25.0 / 21.0)),
 ]
+# Limites del CAD en grados, referidos al q=0 del URDF versionado. Si el ensamble se
+# exporta en otra pose, el cero cambia y hay que volver a referirlos.
+with open(os.path.join(BASE, 'config', 'geometria.json'), encoding='utf-8') as _f:
+    LIM = {k: v for k, v in json.load(_f)['limites_cad_deg'].items() if k in ('J1', 'J2', 'J3', 'J4')}
+
+
+def joint_limits(name, mimic):
+    lo, hi = LIM[mimic[0]] if mimic else LIM[name]
+    if mimic:
+        lo, hi = sorted((lo * mimic[1], hi * mimic[1]))
+    return math.radians(lo), math.radians(hi)
+
+
 rep['ejes_norma'] = [round(math.sqrt(vdot(j[4], j[4])), 6) for j in JDEF]
 for jn, parent, child, OJ, ax, mimic in JDEF:
     rpy, _ = rpy_urdf([row[:3] for row in OJ[:3]])
@@ -262,7 +275,7 @@ for jn, parent, child, OJ, ax, mimic in JDEF:
     L.append('    <child link="%s"/>' % child)
     L.append('    <origin xyz="%.6f %.6f %.6f" rpy="%.6f %.6f %.6f"/>' % (OJ[0][3] / 100.0, OJ[1][3] / 100.0, OJ[2][3] / 100.0, rpy[0], rpy[1], rpy[2]))
     L.append('    <axis xyz="%.6f %.6f %.6f"/>' % (ax[0], ax[1], ax[2]))
-    L.append('    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>')
+    L.append('    <limit lower="%.4f" upper="%.4f" effort="10" velocity="3.0"/>' % joint_limits(jn, mimic))
     if mimic:
         L.append('    <mimic joint="%s" multiplier="%.6f"/>' % mimic)
     L.append('  </joint>')

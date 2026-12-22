@@ -17,7 +17,9 @@ muerta a 0.3° tras calibrar con hardware (riesgo de oscilación) o aceptar
 ## Pendiente con hardware real (no inventable aquí)
 1. Medir ADC en topes físicos por canal + grados reales → `calibrar`.
 2. Barrer límites J1–J4 con el ADC y volcarlos a `geometria.json`
-   (hoy `null`; el filtro ya está operativo).
+   (hoy `limites_articulares_deg` sigue `null`; el filtro ya está operativo).
+   `limites_cad_deg` guarda los límites del ensamble de Fusion: sirven para el
+   URDF, pero no sustituyen esta medición.
 3. Confirmar MG995 vs MG996R, cableado, divisor a 3.3 V, puentes H y fuente.
 4. Sintonía PID por canal (respuesta al escalón) y re-medir precisión.
 5. J5: geometría del gripper + actuador, luego integrarlo.

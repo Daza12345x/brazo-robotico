@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Brazo robotico 5-DOF. Vinculos, ejes y longitudes: config/geometria.json (Fase 1, medido).
      Mallas por pieza colocadas con su transformada real del ensamble (mm -> m, escala 0.001).
-     Limites +-180 PLACEHOLDER: medir topes reales (fase 8). Unidades: metros. -->
+     Limites: limites_cad_deg de config/geometria.json (CAD, no topes fisicos medidos). Unidades: metros. -->
 <robot name="brazo">
   <link name="base_link">
     <visual><origin xyz="-0.097194 0.405136 -0.120621" rpy="-1.460371 1.570796 0.000000"/>
@@ -66,35 +66,35 @@
     <child link="link1"/>
     <origin xyz="0.000000 0.000000 0.075000" rpy="1.570796 0.000000 -0.000000"/>
     <axis xyz="0.000000 1.000000 0.000000"/>
-    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="10" velocity="3.0"/>
   </joint>
   <joint name="J2" type="revolute">
     <parent link="link1"/>
     <child link="link2"/>
     <origin xyz="0.000000 0.000000 0.000000" rpy="-0.000000 0.000000 0.889943"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
-    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
+    <limit lower="-0.6981" upper="2.0071" effort="10" velocity="3.0"/>
   </joint>
   <joint name="J3" type="revolute">
     <parent link="link2"/>
     <child link="link3"/>
     <origin xyz="0.090500 -0.000002 -0.000002" rpy="0.000000 0.000000 -0.000349"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
-    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
+    <limit lower="-2.5307" upper="0.4363" effort="10" velocity="3.0"/>
   </joint>
   <joint name="J4" type="revolute">
     <parent link="link3"/>
     <child link="tool_link"/>
     <origin xyz="0.090511 -0.000000 0.000001" rpy="0.000000 0.000000 0.000000"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
-    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
+    <limit lower="-0.6144" upper="2.5272" effort="10" velocity="3.0"/>
   </joint>
   <joint name="gear_in" type="revolute">
     <parent link="link3"/>
     <child link="gear_in_link"/>
     <origin xyz="0.055953 0.014713 0.030207" rpy="0.000000 0.000000 0.000000"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
-    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
+    <limit lower="-0.6144" upper="2.5272" effort="10" velocity="3.0"/>
     <mimic joint="J4" multiplier="1.000000"/>
   </joint>
   <joint name="gear_idler" type="revolute">
@@ -102,7 +102,7 @@
     <child link="gear_idler_link"/>
     <origin xyz="0.073232 0.007356 0.032702" rpy="0.000000 0.000000 0.000000"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
-    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="3.0"/>
+    <limit lower="-3.0086" upper="0.7314" effort="10" velocity="3.0"/>
     <mimic joint="J4" multiplier="-1.190476"/>
   </joint>
 </robot>
