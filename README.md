@@ -15,6 +15,7 @@ Diseño mecánico, cinemática, firmware e interfaz de control de un brazo de so
 
 <p align="center">
   <a href="#demostración">Demostración</a> ·
+  <a href="#construcción-del-prototipo">Prototipo</a> ·
   <a href="#especificaciones">Especificaciones</a> ·
   <a href="#cómo-funciona">Cómo funciona</a> ·
   <a href="#cómo-probarlo">Cómo probarlo</a> ·
@@ -32,9 +33,35 @@ El brazo toma un cubo de 20 mm, gira la base 90° y lo deja en otro punto de la 
 > inversa calcula los ángulos y los engranajes giran con su relación real. El recorrido se
 > revisó cada 0,1 s sin encontrar choques nuevos entre piezas, mesa y cubo.
 
+## Construcción del prototipo
+
+<table>
+  <tr>
+    <td width="42%" rowspan="2" align="center">
+      <img src="docs/fotos/prototipo.jpg" alt="Prototipo del brazo robótico impreso en 3D, con los tres engranajes de la muñeca a la vista"><br>
+      <sub>Brazo armado, con el tren de engranajes 25-21-25 de la muñeca</sub>
+    </td>
+    <td align="center">
+      <img src="docs/fotos/servos_modificados.jpg" alt="Dos servos abiertos dentro de una pieza impresa, con el motor DC y el potenciómetro cableados"><br>
+      <sub>Servos modificados: acceso directo al motor DC y al potenciómetro</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/fotos/banco_de_trabajo.jpg" alt="El brazo sobre la mesa de trabajo junto a la electrónica en protoboard"><br>
+      <sub>Banco de trabajo, con el ESP32 y los puentes H en protoboard</sub>
+    </td>
+  </tr>
+</table>
+
+Las piezas se imprimieron en 3D a partir del modelo CAD y se unieron con tornillos. A los
+servos se les retiró la electrónica original, de modo que cada eje queda como un motor DC con
+sensor de posición, listo para un control PID propio.
+
 ## Lo más destacado
 
 - **Diseño mecánico** en Fusion 360, con límites de giro por eje y piezas exportadas a STEP y STL.
+- **Prototipo construido** con piezas impresas en 3D y servos modificados.
 - **Transmisión de muñeca** por engranajes 25-21-25: lleva el giro del servo, alojado en el
   antebrazo, hasta el eje de la muñeca con relación 1:1.
 - **Cinemática directa e inversa analítica** en Python, solo con la biblioteca estándar.
@@ -118,10 +145,10 @@ Para ver el modelo en RViz, sigue [`urdf/README.md`](urdf/README.md).
 
 ## Estado del proyecto
 
-- **Hecho:** diseño CAD, cinemática, interfaz, modelo URDF y firmware validado con un
-  simulador en Python.
-- **Pendiente:** montar y calibrar el brazo completo, medir los topes reales, afinar los PID
-  y añadir al CAD el servo de la pinza. En el video, el movimiento de los dedos es una
+- **Hecho:** diseño CAD, construcción del prototipo, cinemática, interfaz, modelo URDF y
+  firmware validado con un simulador en Python.
+- **Próximos pasos:** calibrar los ejes, medir los topes reales, afinar los PID y añadir al
+  CAD el servo de la pinza. En la animación, el movimiento de los dedos es una
   interpretación de su forma.
 
 <details>
